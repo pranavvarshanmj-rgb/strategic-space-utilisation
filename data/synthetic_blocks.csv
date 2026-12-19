@@ -1,0 +1,61 @@
+facility,block,cohort,block_capacity_shared,block_hours_shared,requests,baseline_bookings,scenario_bookings,attendance_probability,yield_per_attendance
+Fitness suite,Morning,Students,160.0,4,63.0,63.0,63.0,0.9,5.0
+Fitness suite,Morning,Staff,160.0,4,15.75,15.75,15.75,0.88,5.0
+Fitness suite,Morning,Community,160.0,4,21.0,21.0,21.0,0.85,5.0
+Fitness suite,Morning,Performance,160.0,4,5.25,5.25,5.25,0.92,5.0
+Fitness suite,Daytime,Students,160.0,4,54.0,54.0,79.19999999999999,0.9,5.0
+Fitness suite,Daytime,Staff,160.0,4,13.5,13.5,19.799999999999997,0.88,5.0
+Fitness suite,Daytime,Community,160.0,4,18.0,18.0,26.4,0.85,5.0
+Fitness suite,Daytime,Performance,160.0,4,4.5,4.5,6.6,0.92,5.0
+Fitness suite,Evening,Students,160.0,4,138.0,96.0,96.0,0.9,5.0
+Fitness suite,Evening,Staff,160.0,4,34.5,24.0,24.0,0.88,5.0
+Fitness suite,Evening,Community,160.0,4,46.0,32.0,32.0,0.85,5.0
+Fitness suite,Evening,Performance,160.0,4,11.5,8.0,8.0,0.92,5.0
+Activity studios,Morning,Students,80.0,4,20.0,20.0,20.0,0.9,7.0
+Activity studios,Morning,Staff,80.0,4,8.0,8.0,8.0,0.88,7.0
+Activity studios,Morning,Community,80.0,4,10.0,10.0,10.0,0.85,7.0
+Activity studios,Morning,Performance,80.0,4,2.0,2.0,2.0,0.92,7.0
+Activity studios,Daytime,Students,80.0,4,23.5,23.5,34.0,0.9,7.0
+Activity studios,Daytime,Staff,80.0,4,9.4,9.4,13.600000000000001,0.88,7.0
+Activity studios,Daytime,Community,80.0,4,11.75,11.75,17.0,0.85,7.0
+Activity studios,Daytime,Performance,80.0,4,2.35,2.35,3.4000000000000004,0.92,7.0
+Activity studios,Evening,Students,80.0,4,57.5,40.0,40.0,0.9,7.0
+Activity studios,Evening,Staff,80.0,4,23.0,16.0,16.0,0.88,7.0
+Activity studios,Evening,Community,80.0,4,28.75,20.0,20.0,0.85,7.0
+Activity studios,Evening,Performance,80.0,4,5.75,4.0,4.0,0.92,7.0
+Racquet courts,Morning,Students,48.0,4,4.75,4.75,4.75,0.9,18.0
+Racquet courts,Morning,Staff,48.0,4,2.85,2.85,2.85,0.88,18.0
+Racquet courts,Morning,Community,48.0,4,10.450000000000001,10.450000000000001,10.450000000000001,0.85,18.0
+Racquet courts,Morning,Performance,48.0,4,0.9500000000000001,0.9500000000000001,0.9500000000000001,0.92,18.0
+Racquet courts,Daytime,Students,48.0,4,7.5,7.5,7.5,0.9,18.0
+Racquet courts,Daytime,Staff,48.0,4,4.5,4.5,4.5,0.88,18.0
+Racquet courts,Daytime,Community,48.0,4,16.5,16.5,16.5,0.85,18.0
+Racquet courts,Daytime,Performance,48.0,4,1.5,1.5,1.5,0.92,18.0
+Racquet courts,Evening,Students,48.0,4,10.5,10.5,10.5,0.9,18.0
+Racquet courts,Evening,Staff,48.0,4,6.3,6.3,6.3,0.88,18.0
+Racquet courts,Evening,Community,48.0,4,23.1,23.1,23.1,0.85,18.0
+Racquet courts,Evening,Performance,48.0,4,2.1,2.1,2.1,0.92,18.0
+Aquatics,Morning,Students,100.0,4,16.5,16.5,16.5,0.9,6.0
+Aquatics,Morning,Staff,100.0,4,11.0,11.0,11.0,0.88,6.0
+Aquatics,Morning,Community,100.0,4,24.75,24.75,24.75,0.85,6.0
+Aquatics,Morning,Performance,100.0,4,2.75,2.75,2.75,0.92,6.0
+Aquatics,Daytime,Students,100.0,4,11.4,11.4,14.1,0.9,6.0
+Aquatics,Daytime,Staff,100.0,4,7.6000000000000005,7.6000000000000005,9.4,0.88,6.0
+Aquatics,Daytime,Community,100.0,4,17.1,17.1,21.150000000000002,0.85,6.0
+Aquatics,Daytime,Performance,100.0,4,1.9000000000000001,1.9000000000000001,2.35,0.92,6.0
+Aquatics,Evening,Students,100.0,4,34.5,30.0,30.0,0.9,6.0
+Aquatics,Evening,Staff,100.0,4,23.0,20.0,20.0,0.88,6.0
+Aquatics,Evening,Community,100.0,4,51.75,45.0,45.0,0.85,6.0
+Aquatics,Evening,Performance,100.0,4,5.75,5.0,5.0,0.92,6.0
+Performance hall,Morning,Students,60.0,4,6.75,6.75,6.75,0.9,9.0
+Performance hall,Morning,Staff,60.0,4,4.5,4.5,4.5,0.88,9.0
+Performance hall,Morning,Community,60.0,4,4.5,4.5,4.5,0.85,9.0
+Performance hall,Morning,Performance,60.0,4,29.25,29.25,29.25,0.92,9.0
+Performance hall,Daytime,Students,60.0,4,7.199999999999999,7.199999999999999,7.92,0.9,9.0
+Performance hall,Daytime,Staff,60.0,4,4.800000000000001,4.800000000000001,5.28,0.88,9.0
+Performance hall,Daytime,Community,60.0,4,4.800000000000001,4.800000000000001,5.28,0.85,9.0
+Performance hall,Daytime,Performance,60.0,4,31.200000000000003,31.200000000000003,34.32000000000001,0.92,9.0
+Performance hall,Evening,Students,60.0,4,10.2,8.999999999999998,8.999999999999998,0.9,9.0
+Performance hall,Evening,Staff,60.0,4,6.800000000000001,6.000000000000001,6.000000000000001,0.88,9.0
+Performance hall,Evening,Community,60.0,4,6.800000000000001,6.000000000000001,6.000000000000001,0.85,9.0
+Performance hall,Evening,Performance,60.0,4,44.2,39.0,39.0,0.92,9.0

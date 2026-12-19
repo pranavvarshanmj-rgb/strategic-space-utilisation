@@ -1,0 +1,2 @@
+instances_benchmark,mean_unserved_cut_greedy_pct,share_greedy_equals_lp_bookings,mean_contribution_ratio_greedy_to_lp,min_contribution_ratio_greedy_to_lp,share_guardrail_binds,share_greedy_reverted,share_guardrail_binds_tol0,share_greedy_reverted_tol0,instances_two_stage,share_vss_positive,mean_vss,max_vss,mean_evpi,max_evpi,share_ev_policy_equals_optimum
+300,61.074424200173084,1.0,0.9999872527675602,0.9978228374593857,0.0,0.0,0.0,0.0,30,0.1,1.0080980196760796,25.155748206519775,7.982364848745848,27.792742475587602,0.9

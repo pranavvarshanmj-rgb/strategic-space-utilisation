@@ -1,0 +1,305 @@
+\documentclass[11pt,a4paper,twocolumn]{article}
+\usepackage[margin=18mm,headheight=14pt,headsep=5mm,footskip=10mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,caption,microtype,xcolor,hyperref,fancyhdr,titlesec,natbib,needspace,balance,enumitem}
+\definecolor{ink}{HTML}{203C4B}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={Strategic space utilisation and capacity allocation in multi-stakeholder sport facilities},pdfauthor={Pranav Varshan Mohanraj Jothimani}}
+\titleformat{\section}{\large\sffamily\bfseries\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{ink}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt}{4pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\footnotesize\sffamily Strategic space utilisation}\fancyhead[R]{\footnotesize\sffamily Jothimani \enspace|\enspace 2026}\fancyfoot[L]{\footnotesize\sffamily\color{ink} Preprint v1 \textperiodcentered{} not peer reviewed}\fancyfoot[R]{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\fancypagestyle{firstpage}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\columnsep}{7mm}\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}\setlength{\emergencystretch}{2em}\raggedbottom
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.95}\renewcommand{\bottomfraction}{.85}\renewcommand{\textfraction}{.05}\renewcommand{\floatpagefraction}{.85}\renewcommand{\dbltopfraction}{.92}
+\setcounter{topnumber}{4}\setcounter{totalnumber}{7}\setcounter{dbltopnumber}{3}
+\setlist{nosep,leftmargin=*}\captionsetup{font=small,labelfont={bf,color=ink},skip=5pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\fig}[3]{\begin{figure}[!htbp]\centering\includegraphics[width=\columnwidth]{figures/#1.pdf}\caption{#2}\label{#3}\end{figure}}
+\newcommand{\tabstart}{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}}
+\begin{document}
+\twocolumn[\begin{@twocolumnfalse}
+{\small\sffamily\color{ink} Operations research and sport facility management \hfill 2026}\par\vspace{8pt}\hrule\vspace{13pt}
+{\raggedright\sffamily\bfseries\color{ink}\fontsize{20}{23}\selectfont Strategic Space Utilisation and Capacity Allocation in Multi-Stakeholder Sport Facilities\par}
+\vspace{7pt}{\raggedright\large A simulation and stochastic programming approach integrating V-IMPACT+, STRIVE and GOAL-ALIGN\par}
+\vspace{9pt}{\sffamily\bfseries\normalsize Pranav Varshan Mohanraj Jothimani\par}
+{\small\sffamily Independent researcher\quad|\quad ORCID: \href{https://orcid.org/0009-0009-7650-7493}{0009-0009-7650-7493}\par}
+\vspace{9pt}\hrule\vspace{7pt}
+\end{@twocolumnfalse}]
+\thispagestyle{firstpage}
+\section*{Abstract}
+Multi-purpose sport and leisure facilities face a recurring allocation problem: spare capacity may coexist with unmet demand, while activities of strategic value do not necessarily maximise financial return. This article develops a decision-support approach using an entirely hypothetical facility and a fully disclosed synthetic dataset. V-IMPACT+ combines Analytic Hierarchy Process weights, strategic scores, attended utilisation and revenue per available hour (RPAH). STRIVE compares a capacity-constrained booking heuristic with a two-stage stochastic programme that selects off-peak support packages before demand is known. GOAL-ALIGN explores the implications of programme compatibility for 90-day retention through a specified logistic response. In the central scenario, 959 of 1,087 requests are initially accommodated. At an assumed 60\% acceptance of alternative offers, the unbudgeted heuristic reduces expected unserved requests from 128 to 51.2, raises attended utilisation from 63.21\% to 68.28\%, and narrows the cohort booking-access gap from 6.59 to 2.64 percentage points, conditional on the assumed cohort shares and redirection. Under a separate budgeted planning experiment, the optimal combination across nine weighted scenarios is to activate the fitness suite and activity studios: expected incremental contribution is 143.83 monetary units per day, with a 6.25\% modelled probability of loss. Further experiments examine cancellation recovery, financial weighting, marginal cost and retention sensitivity. Robustness experiments over every ordering of the redirection routes and over randomised synthetic facilities show that the heuristic's unserved-demand result is order-invariant and matches a linear-programming benchmark on bookings, that the value of the stochastic solution is positive in only a minority of randomised cases, and that the access guardrails did not bind. The numerical results are calculated outcomes of hypothetical assumptions, not estimates of observed institutional performance or causal effects. The study illustrates how transparent financial, access and behavioural objectives can inform operational choices and identifies the empirical measurements required before implementation. Code and machine-readable data accompany the article.\par
+\vspace{3pt}{\raggedright\small\noindent\textbf{Keywords:} operational research; business analytics; sport facility management; stochastic programming; multi-criteria decision analysis; booking access; synthetic data.\par}
+\section{Introduction}
+The success of a multi-purpose sports facility cannot be assessed from the volume of activity alone. A full fitness suite may indicate strong demand, but it may also signal that potential users have been turned away. At the same time, an underused pool or studio may be important to a small group for whom no suitable alternative exists. Managers must therefore make choices about timetables, capacity and pricing in the presence of competing social and financial objectives. An increase in aggregate visits does not necessarily resolve unequal access; equally, a high-revenue activity need not be the best use of every available hour.
+
+This distinction matters in publicly oriented and university sport facilities. In addition to commercial users, facilities serve students, staff, community participants and performance-oriented users. Each group may have distinct time constraints, service needs and willingness to accept alternatives. The Moving Communities programme provides a real-world example of collecting participation, financial and service-delivery data in public leisure facilities \citep{sportengland}. It motivates the types of variables used here, but does not supply the values of the synthetic experiment.
+
+The study addresses a practical question: how can a manager decide whether to protect, adjust or redirect activity when both capacity and strategic obligations are limited? The proposed approach separates three issues: the value of an activity (V-IMPACT+), the feasible allocation of demand (STRIVE), and the behavioural compatibility of a programme (GOAL-ALIGN). Rather than treat a combined score as an automatic decision, the approach connects scoring to explicit capacity, access and cost constraints.
+
+The research examines five questions: (RQ1) how do synthetic facilities compare under strategic and financial priorities; (RQ2) where do demand-capacity mismatches arise; (RQ3) what are the implications of alternative allocations for RPAH and booking access; (RQ4) which support packages remain attractive under uncertain demand and cost; and (RQ5) how can programme fit and operational monitoring support a repeatable decision process?
+
+The contribution is a worked analytical specification, with robustness experiments over randomised synthetic facilities, rather than a claim of empirical effectiveness. In particular, the study separates the unbudgeted booking experiment from a budget-constrained stochastic planning problem. All calculations can be regenerated without confidential records. This distinction permits both a mathematical assessment of the proposed decision rules and an honest account of what remains unknown about real facilities.
+
+\section{Literature and conceptual foundations}
+\subsection{Capacity, RPAH and strategic value}
+Capacity-constrained service industries face a perishable inventory problem: an unused hour cannot be stored for future sale. Revenue management addresses the allocation of this limited capacity across demand segments and times \citep{kimes}. In sports services, however, a monetary objective alone does not describe all intended outputs. A public-interest programme may deliver value that is not captured by its fee. The appropriate comparison consequently requires both operational measures and an explicit account of strategic purpose.
+
+Revenue per available hour (RPAH) relates activity income to the time for which a facility is available. Unlike revenue per booking, it reflects unused available time in its denominator. It does not measure profitability, because staffing, energy, maintenance and other costs may differ substantially between services. It also does not establish whether a service is accessible to its intended users. The present analysis reports gross RPAH separately from incremental contribution and cohort booking access. Sport England’s Moving Communities programme \citep{sportengland} illustrates why facility performance measurement should consider participation alongside financial and operational measures. These measures motivate the model structure, not its synthetic inputs.
+
+\subsection{Multi-criteria decisions and equity}
+The Analytic Hierarchy Process (AHP) provides a structured approach to expressing relative importance through pairwise comparisons \citep{saaty}. It is useful when strategic goals are heterogeneous and a common natural unit is absent. Its weights are nevertheless judgements, not estimates of causal impact. A perfectly consistent comparison matrix can still embody an inappropriate distribution of priorities. Accordingly, the model below uses a deliberately transparent weight vector and examines sensitivity to changing its financial component.
+
+A related issue is the cost of fairness. \citet{bertsimas} distinguish system efficiency from the allocation of benefits across participants. Here the disparity restriction is a narrow booking-access diagnostic, not a definition of fairness. The metric is auditable, but it does not address differences in unmet need among people who never attempted to book. Nor does it establish equal quality of service. These limitations motivate the use of guardrails rather than a claim that a single ratio constitutes social equity.
+
+\subsection{Uncertainty and behavioural response}
+Stochastic programming provides a formal separation between decisions that must be made before uncertainty is resolved and actions that can be adapted afterwards \citep{birge}. A facility may commit staffing resources in advance while responding to observed demand on the day. The two decisions have different timing and different costs. Evaluating an allocation only under average demand may overlook days when there is insufficient demand to recover preparation costs. In a timetable problem, capacity, time windows and service compatibility constrain feasible alternatives; the present redirection rule is simpler than a full scheduling model. No-shows and advance cancellations are distinct: only released capacity can be offered without overbooking. The waitlist experiment therefore retains the booking-capacity constraint rather than assuming simultaneous reservations above capacity. These experiments are simplified illustrations in the spirit of the service-capacity and stochastic-decision perspectives of \citet{kimes} and \citet{birge}, not implementations of specific published models.
+
+Self-determination theory distinguishes autonomous and controlled forms of motivation and highlights the roles of competence, autonomy and relatedness \citep{ryan}. A review of exercise research by \citet{teixeira} supports the relevance of motivational regulation to participation. Goal content alone, however, is not a reliable measure of autonomy: two people with the same fitness goal may have very different reasons for pursuing it. GOAL-ALIGN therefore uses hypothetical programme-fit scores, not diagnoses or empirically measured motivation types. The behavioural response is deliberately separate from the operational model so that uncertain retention effects are not counted as additional booking revenue.
+
+\section{Data and experimental design}
+\subsection{Origin and construction of the data}
+Facility X is a fictional multi-purpose sports complex. No institutional records, participant responses, observed financial transactions or proprietary software enter the analysis. Instead, the dataset is constructed directly from specified capacity, request, cohort-mix, attendance and monetary revenue assumptions. The ranges are illustrative design choices chosen to create both congested and uncongested blocks; they are not fitted to industry averages or copied from a real centre. The literature motivates the variables and decision structure rather than supplying numerical calibration.
+
+There are five service types, three four-hour blocks and four request cohorts. A capacity unit is one bookable visit opportunity in a block, not simultaneous headcount or a square metre of physical space. The model assumes that each request concerns one opportunity and that no duplicate requests occur. All results refer to a hypothetical operating day. The aggregate capacity is 1,344 visit opportunities; total availability is 60 facility-hours. Attendance and revenue are expectations, so fractional visits are meaningful as model outputs but not as literal bookings.
+\begin{table*}[!t]\centering\caption{Synthetic baseline inputs. All entries are specified assumptions, not measurements.}\label{tab:inputs}\tabstart
+\begin{tabularx}{\textwidth}{Yrrrrrr}\toprule
+Service & Capacity/block & Morning requests & Daytime requests & Evening requests & Revenue/visit & Day capacity\\\midrule
+Fitness suite&160&105&90&230&5&480\\
+Activity studios&80&40&47&115&7&240\\
+Racquet courts&48&19&30&42&18&144\\
+Aquatics&100&55&38&115&6&300\\
+Performance hall&60&45&48&68&9&180\\\midrule
+Total&448&264&253&570&--&1,344\\\bottomrule
+\end{tabularx}\end{table*}
+
+Table~\ref{tab:inputs} gives the capacity and demand matrix. The central case intentionally concentrates requests in the evening, while the morning and daytime retain spare capacity. A constant four-hour duration is used for all blocks. This assumption is a simplification: an applied model would need session-level throughput, cleaning intervals, staffing limits, accessibility requirements and the operational definition of each capacity measure.
+\begin{table}[!htbp]\centering\caption{Synthetic request shares by cohort.}\label{tab:shares}\tabstart
+\begin{tabularx}{\columnwidth}{Yrrrr}\toprule Service & Stu. & Staff & Comm. & Perf.\\\midrule Fitness&.60&.15&.20&.05\\ Studios&.50&.20&.25&.05\\ Racquet&.25&.15&.55&.05\\ Aquatics&.30&.20&.45&.05\\ Performance&.15&.10&.10&.65\\\bottomrule\end{tabularx}\end{table}
+
+Let $f$ index services, $t$ blocks and $g$ cohorts. For a demand multiplier $d$, the number of requests is
+\begin{equation}
+D_{ftg}(d)=d\,D_{ft}\,\pi_{fg},\qquad \sum_g\pi_{fg}=1.
+\label{eq:demand}
+\end{equation}
+Here $D_{ft}$ is the central request count and $\pi_{fg}$ is the share in Table~\ref{tab:shares}. The attendance probabilities $q_g=(.90,.88,.85,.92)$ are fixed, cohort-specific illustrative assumptions. They represent attendance conditional on booking, not measured differences in behaviour. Synthetic monetary revenue per attended visit, $p_f$, is recorded in Table~\ref{tab:inputs}; it is not a published price or membership tariff.
+
+\subsection{Baseline and performance measures}
+Baseline bookings are allocated proportionally if a block is oversubscribed. Let $C_{ft}$ be its capacity. For positive demand,
+\begin{equation}
+ b^0_{ftg}=D_{ftg}\min\left(1,\frac{C_{ft}}{\sum_h D_{fth}}\right).
+\label{eq:baseline}
+\end{equation}
+For zero demand, the booked quantity is defined as zero. Unserved demand at the origin is $u^0_{ftg}=D_{ftg}-b^0_{ftg}$. With $b_{ftg}$ denoting bookings at the service destination, expected attendance, utilisation and gross revenue are
+\begin{align}
+ A_{ft}&=\sum_g q_g b_{ftg},\\
+ U_f&=\frac{\sum_t A_{ft}}{\sum_t C_{ft}},\\
+ R_f&=p_f\sum_t A_{ft},\quad \mathrm{RPAH}_f=\frac{R_f}{\sum_t h_t},
+\end{align}
+where $h_t=4$ hours and $\mathrm{RPAH}_f$ is revenue per available hour for service $f$. At system level, utilisation is capacity-weighted and RPAH is total revenue divided by total facility-hours. These measures avoid the denominator error of averaging percentages across services of different sizes.
+
+For cohort $g$, $N_g=\sum_{ft} D_{ftg}$ is total original demand. If a request is redirected, it retains its cohort and is counted once in the system:
+\begin{equation}
+ E_g(b)=\frac{\sum_{ft}b_{ftg}}{N_g},\qquad
+ G(b)=\max_g E_g-\min_g E_g.
+\label{eq:equity}
+\end{equation}
+$G$ is the absolute booking-access disparity; smaller values indicate greater parity on this measure. It is not an attendance disparity or a population participation rate.
+
+\section{Mathematical framework}
+\subsection{V-IMPACT+: valuation and strategic priority}
+The strategic criteria are student access, staff wellbeing, community access, performance development, financial resilience and digital readiness. Each service has a vector of hypothetical scores $s_{fk}\in[0,1]$. The weights are generated from $w=(.25,.15,.20,.10,.20,.10)$ using the reciprocal AHP matrix $M_{ij}=w_i/w_j$. The principal eigenvector is normalised to sum to one. With six criteria,
+\begin{equation}
+ CI=\frac{\lambda_{\max}-6}{5},\qquad CR=\frac{CI}{1.24}.
+\end{equation}
+The calculation gives $\lambda_{\max}=6$ and $CR\approx 0$ by construction. This verifies algebraic consistency only; no stakeholder survey or elicitation exercise is claimed. In applied research, an independently elicited pairwise matrix should be reviewed before accepting weights.
+
+Strategic alignment $S_f$ and composite valuation $V_f$ are defined as
+\begin{align}
+ S_f&=\sum_{k=1}^{6}w_ks_{fk},\\
+ V_f&=0.50S_f+0.25U_f+0.25\min(\mathrm{RPAH}_f/150,1).
+\label{eq:value}
+\end{align}
+The benchmark of 150 monetary units per hour is a fixed synthetic reference, not an industry standard. The clipping function prevents the revenue component dominating because of its units. Financial resilience also appears within the strategic score, deliberately making finance an additional consideration; users should test the effective weight rather than interpret the strategic and monetary components as statistically independent.
+\begin{table}[!htbp]\centering\caption{Illustrative criterion scores used in V-IMPACT+. Column headings abbreviate the six criteria defined in the text.}\label{tab:scores}\tabstart\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\columnwidth}{Yrrrrrr}\toprule Service&\shortstack{Student\\access}&\shortstack{Staff\\wellb.}&\shortstack{Comm.\\access}&\shortstack{Perf.\\dev.}&\shortstack{Fin.\\resil.}&\shortstack{Digital\\ready}\\\midrule Fitness&.90&.65&.55&.45&.75&.70\\ Studios&.80&.80&.75&.45&.60&.65\\ Racquet&.40&.45&.40&.30&.85&.50\\ Aquatics&.65&.70&.90&.40&.55&.65\\ Performance&.55&.40&.30&.95&.60&.55\\\bottomrule\end{tabularx}\end{table}
+
+For interpretation, a four-quadrant classification uses $S_f=0.60$ and $\mathrm{RPAH}_f=110$ as illustrative thresholds. High strategic alignment and high RPAH indicate a candidate for protection; high alignment and low RPAH invite a review of costs or subsidy; low alignment and high RPAH invite consideration of mission trade-offs; low alignment and low RPAH warrant further diagnosis. None of these labels authorises withdrawal of a service without checking its users, contractual commitments and alternative access.
+
+\subsection{STRIVE: feasible alternative bookings}
+The first STRIVE experiment uses a greedy allocation heuristic. Unserved evening demand is offered compatible earlier slots, with assumed acceptance $\alpha$. Each origin-cohort pair has a budget $\alpha u^0_{ftg}$. For each route, the algorithm transfers the lesser of the remaining eligible demand and the destination's spare booking capacity, proportionally across eligible cohorts. It decrements the origin budget after each transfer. Existing baseline bookings are protected. The route order is recorded in the supplied Python file; same-service alternatives are attempted first, with a final optional fitness-to-studio route in the heuristic only. Compatibility is assumed for the synthetic example and must be confirmed in practice.
+
+The allocation is accepted only when capacity and the following booking-access guardrails hold:
+\begin{align}
+ \sum_g b_{ftg}&\le C_{ft},\\
+ E_g(b)&\ge E_g(b^0)\quad\forall g,\label{eq:nodisplace}\\
+ G(b)&\le G(b^0)+0.02.
+\label{eq:guardrails}
+\end{align}
+Equation~\eqref{eq:nodisplace} holds automatically because existing bookings are never displaced: all changes add nonnegative bookings and the original cohort-demand denominator is fixed. If the heuristic violates a guardrail, it reverts to the baseline. The two-percentage-point tolerance is an explicit design choice, not an ethical standard. The central scenario uses $\alpha=0.60$; stress tests vary it from zero to 0.90 and vary demand from 0.8 to 1.2 times central demand. Because previously booked customers are not displaced, this is a demand-redirection experiment, not a complete timetable redesign.
+
+\subsection{Two-stage stochastic planning extension}\label{sec:stoch}
+The heuristic does not charge for the support required to make alternative bookings available. A second experiment addresses this issue by introducing service activation. Before demand is revealed, management chooses $y_f\in\{0,1\}$ for fitness, studios, aquatics and performance. Activation costs $k_f=(30,28,22,18)$ monetary units per day, with a preparation budget $B=65$. Racquet courts are excluded from the activation choice because they have no unserved evening demand in the central case only; at 120\% demand, evening demand exceeds capacity. Their exclusion in all scenarios is a modelling restriction, not a general recommendation. The heuristic likewise has no racquet redirection route.
+
+There are nine joint scenarios $\omega$ formed by demand multipliers $d\in\{.8,1,1.2\}$ and alternative-offer acceptance $\alpha\in\{.3,.6,.9\}$. Each marginal distribution has probabilities $(.25,.50,.25)$ and the distributions are assumed independent. These are subjective scenario weights, not estimated frequencies. Correlated demand and acceptance would require a different joint distribution.
+
+In stage two, $x_{ftg\omega}\ge0$ denotes additional bookings from an unserved evening request to an earlier block $t\in\{1,2\}$ of the same service. For each scenario the following restrictions apply:
+\begin{align}
+ \sum_{t=1}^{2}x_{ftg\omega}&\le\alpha_\omega u^0_{f3g\omega}y_f,\label{eq:origin}\\
+ \sum_g x_{ftg\omega}&\le C_{ft}-\sum_g b^0_{ftg\omega}.
+\label{eq:destination}
+\end{align}
+The access inequalities in Eqs.~\eqref{eq:nodisplace} and \eqref{eq:guardrails} are imposed on $b^0+x$. Pairwise cohort inequalities $E_g-E_h\le G(b^0)+.02$ express the disparity restriction linearly because scenario demand is fixed. As $x_{ftg\omega}\ge0$, no cohort loses its accepted baseline requests. The marginal cost is $c=2$ units per incremental attended visit; no discount is assumed here.
+
+Define daily incremental contribution as
+\begin{equation}
+ Z_\omega(y,x)=\sum_{ftg}q_g(p_f-c)x_{ftg\omega}-\sum_f k_fy_f.
+\end{equation}
+The first-stage problem maximises expected contribution:
+\begin{align}
+ \max_{y,x}\;&\sum_\omega P_\omega Z_\omega(y,x)\\
+ \text{s.t. }&\sum_f k_fy_f\le B,\quad y_f\in\{0,1\},
+\end{align}
+with Eqs.~\eqref{eq:origin}--\eqref{eq:destination} and the guardrails in each scenario. Fixed costs are incurred even when demand is low. The same activation decision must be used in every scenario (non-anticipativity); recourse decisions adapt to revealed demand. Since only four binary decisions exist, the implementation enumerates all 16 combinations, rejects over-budget policies, and solves each feasible continuous recourse problem with the HiGHS linear programming solver. This is an exact solution within the finite scenario and continuous expected-booking specification, not a claim of global optimality for an actual timetable.
+
+Four diagnostic measures are evaluated. The probability of loss and worst-case contribution describe the downside conditional on the scenario distribution. The expected value of perfect information (EVPI) compares the optimal common activation decision with one chosen after the scenario is known:
+\begin{equation}
+ EVPI=\sum_\omega P_\omega\max_y Z_\omega^*(y)-\max_y\sum_\omega P_\omega Z_\omega^*(y).\label{eq:evpi}
+\end{equation}
+Both terms use the same feasible budget and guardrails; $Z^*$ denotes maximised recourse. The value of the stochastic solution (VSS) compares the stochastic optimum $RP$ with $EEV$, the expected contribution when the policy obtained by optimising at mean demand and acceptance is fixed and evaluated in every original scenario. For this maximisation problem, $VSS=RP-EEV$. The deterministic mean-input objective itself is not $EEV$. Risk aversion is explored through the convex combination of expected and worst scenario contribution. A worst-case objective is not a forecast; it expresses a decision preference.
+
+\subsection{GOAL-ALIGN and cancellation recovery}
+GOAL-ALIGN is a separate hypothetical programme-fit experiment. For segment $j$, $n_j$ is the number of synthetic members and $m_j$ is a stipulated compatibility score in $[0,1]$. A logistic function maps compatibility to an assumed probability of remaining a member at 90 days:
+\begin{equation}
+ P_j(m)=\frac{1}{1+\exp[-(.35+\beta m)]}.
+\end{equation}
+Expected incremental retained members are $\sum_j n_j[P_j(m^1_j)-P_j(m^0_j)]$. The intercept and response coefficient are not fitted; $\beta\in\{0,.4,.8\}$ is varied to show how conclusions depend on the assumed effect. A zero coefficient is the no-effect counterfactual. The model does not establish that programme fit causes retention.
+
+A separate waitlist experiment asks how much attendance might be recovered if a share $r$ of expected non-attendance becomes known early enough to release bookings. For each block, released bookings are $L_{ft}=r\sum_g(1-q_g)b^0_{ftg}$, and eligible replacement requests are $0.70\sum_gu^0_{ftg}$. Replacement bookings are bounded by the smaller quantity. They are assigned proportionally among eligible cohorts; their expected attendance is calculated with the same $q_g$. By construction, released reservations would otherwise have been non-attended. This assumption is optimistic if cancellations cannot be predicted or users who would otherwise attend are affected. The waitlist and redirection scenarios are evaluated separately so that the same unmet request is never counted twice in reported gains.
+
+\subsection{Robustness experiments}
+Three further experiments test whether the central results depend on one facility or one route order. All use fixed random seeds and fictional inputs. First, the greedy rule is rerun for every one of the $8!=40{,}320$ orderings of its eight redirection routes in the central scenario. Second, 300 random synthetic facilities are generated: five services with constant per-block capacity drawn from 40--160 visit opportunities, morning and daytime demand of 25--70\% of capacity, evening demand of 80--190\% of capacity, cohort shares drawn from a Dirichlet distribution, and revenue per visit drawn from 4--18 units. Each is solved with the greedy rule restricted to same-service routes and with the same-service linear programme of Section~\ref{sec:stoch}, once maximising net contribution and once maximising bookings, with the booking-access guardrail at tolerance 0.02 and at zero. Third, 30 further random facilities are used for the two-stage problem, with activation costs drawn from 15--35 units, budgets from 50--130 units, all five services (racquet courts included) available for activation, which gives up to 32 policies per facility rather than the 16 of the central model, and the nine scenarios of Section~\ref{sec:stoch}; EVPI and VSS are computed as in Eq.~\eqref{eq:evpi}. The sampling ranges are design choices, not empirical distributions.
+
+\section{Results}
+\subsection{Baseline strategic and temporal alignment}
+The central scenario contains 1,087 requests and 959 expected accepted bookings. The 128 unserved requests arise from four evening service blocks. At the same time, there are 385 unbooked visit opportunities across the system. This coexistence of unmet demand and spare capacity is the central analytical problem: capacity cannot be treated as a single interchangeable pool.
+\fig{heatmap}{Baseline attended utilisation by service and time block. All values are calculated from synthetic inputs.}{fig:heat}
+
+Figure~\ref{fig:heat} shows the expected attended share of each block. Even when bookings reach capacity, attendance may remain below 100\% because attendance is probabilistic. The distinction prevents a manager from interpreting every non-attended space as a bookable place before the reservation is released. Racquet courts, for example, have spare capacity in all three blocks in this model but are not automatically a substitute for fitness or aquatics.
+\begin{table}[!htbp]\centering\caption{Calculated baseline facility indicators (synthetic). RPAH is revenue per available hour.}\label{tab:values}\tabstart\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{Yrrrr}\toprule Service&$U$ (\%)&RPAH&$S$&$V$\\\midrule Fitness&65.68&131.35&.698&.732\\ Studios&61.55&86.17&.700&.647\\ Racquet&55.01&118.82&.498&.584\\ Aquatics&56.26&84.39&.663&.613\\ Performance&77.01&103.96&.528&.630\\\bottomrule\end{tabularx}\end{table}
+
+The valuation results in Table~\ref{tab:values} show why a single ranking is insufficient. The fitness suite has the highest composite score under central weights, while studios have the highest strategic score. Racquet courts are above the financial threshold despite lower strategic alignment. Aquatics lies in the high-strategic, lower-RPAH quadrant. Performance has a high attended utilisation but a comparatively low strategic score with the chosen weights. A different institutional mission could rationally alter that conclusion.
+\fig{quadrants}{Strategic alignment and RPAH (revenue per available hour). Dashed lines are stipulated decision thresholds, not industry standards.}{fig:quad}
+
+Increasing the financial-resilience criterion weight from 0.20 to 0.60 (rescaling the other weights proportionally) increases the racquet-court composite value from 0.584 to 0.672 and decreases the aquatics value from 0.613 to 0.584. The resulting rank reversal is consequential. It demonstrates that a classification must be published with its weights and sensitivity, rather than presented as an inherent property of the service.
+
+\subsection{STRIVE allocation and access}
+At 60\% assumed acceptance, the greedy experiment redirects 42 fitness, 21 studio, nine aquatics and 4.8 performance requests to earlier blocks. These 76.8 expected additional bookings leave 51.2 requests unserved. All baseline bookings are retained. Table~\ref{tab:central} compares the two cases.
+\begin{table}[!htbp]\centering\caption{Central scenario results, before fixed activation costs. Monetary values are synthetic units.}\label{tab:central}\tabstart
+\begin{tabularx}{\columnwidth}{Yrr}\toprule Measure&Baseline&STRIVE\\\midrule Requests&1,087&1,087\\ Bookings&959.00&1,035.80\\ Attendance&849.56&917.65\\ Unserved&128.00&51.20\\ Utilisation (\%)&63.21&68.28\\ Gross revenue&6,296.29&6,699.16\\ System RPAH&104.94&111.65\\ Access gap (pp)&6.59&2.64\\\bottomrule\end{tabularx}\end{table}
+
+The expected utilisation gain is 5.07 percentage points, or 68.09 additional attended visits. Expected gross revenue rises by 402.86 units (6.40\%). The difference between the number of extra bookings and extra visits reflects the attendance assumptions. All four booking-access rates rise mechanically because no baseline booking is displaced, with students moving from 85.99\% to 94.40\%, staff from 87.86\% to 95.15\%, community from 89.74\% to 95.90\%, and performance from 92.58\% to 97.03\%. The narrowing gap follows from the assumed cohort shares and redirection rules, not evidence of fairness. These rates describe accommodation of expressed requests, not population access.
+
+The sensitivity grid shows that the result depends heavily on willingness to switch. At central demand, residual unserved requests are 128, 89.6, 51.2 and 12.8 for acceptance of 0, 30, 60 and 90\%, respectively. At 120\% demand, the equivalent sequence is 236, 170, 106.4 and 61.2. The relationship is not linear at high demand because compatible alternative capacity becomes scarce. At 80\% demand and 90\% acceptance, only 3.6 requests remain unserved. A real scheduling policy should therefore track both offered and accepted alternatives rather than assume every spare place can be filled.
+\fig{sensitivity}{Unserved requests as demand and alternative acceptance vary (greedy STRIVE).}{fig:sens}
+
+The additional gross revenue alone does not establish financial feasibility. Before fixed activation costs, the central heuristic's average incremental revenue per visit is $402.86/68.09=5.92$ units per expected visit. At a marginal cost of two units, the contribution before fixed costs is 266.68 units; a 20\% discount on incremental visits reduces this to 186.11 units. These computations assume no substitution away from existing visits and do not include overhead. An applied appraisal must estimate both effects rather than treating gross revenue as profit.
+
+\subsection{Budgeted stochastic planning}
+For the nine weighted scenarios, the expected-contribution-maximising policy activates fitness and studios, spending 58 of the 65 available preparation units. The policy yields an expected 54.893 additional attended visits and 70.15 unserved requests per day, versus a weighted baseline of 132 unserved requests. Its expected incremental contribution is 143.83 units. This is a different experiment from Table~\ref{tab:central}: the active-service budget limits which alternatives are available.
+\begin{table}[!htbp]\centering\caption{Selected feasible policies at $B=65$, $c=2$. Expected and worst contribution include fixed costs.}\label{tab:policy}\tabstart\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{Yrrr}\toprule Activation&Fixed&Mean&Worst\\\midrule Fitness + studios&58&143.83&$-22.90$\\ Fitness + aquatics&52&92.64&$-32.82$\\ Fitness + performance&48&88.87&$-28.82$\\ Fitness only&30&78.96&$-10.82$\\ Studios only&28&64.87&$-12.08$\\ None&0&0.00&0.00\\\bottomrule\end{tabularx}\end{table}
+
+The selected policy is optimal over 11 feasible activation subsets and nine scenarios, as checked by enumeration. Figure~\ref{fig:risk} illustrates the conditional contribution. The low-demand, low-acceptance scenario returns a loss of 22.90 units despite the positive expected value. It carries probability $0.25\times0.25=0.0625$, which is the entire modelled probability of loss for this policy. Neither the probability nor the amount should be read as an empirical risk estimate.
+\fig{policy_risk}{Incremental contribution of the selected budgeted policy across all nine hypothetical scenarios.}{fig:risk}
+
+The expected value with perfect scenario information is 145.26 units, so EVPI is 1.43 units per day. Solving the deterministic mean-input problem (demand multiplier 1, acceptance 0.60) selects fitness and studios; its conditional contribution is 146.76 units. Fixing that policy across the original nine scenarios gives $EEV=143.83$ units and $RP=143.83$, hence $VSS=0.00$ units per day. The coincidence of policies is specific to these synthetic inputs; it does not show that stochastic planning is generally unnecessary. The small EVPI is a property of the stipulated scenario probabilities, fixed costs and available policies. It suggests that better advance information would have modest value within this restricted model; it does not imply that demand forecasting is unimportant for real operations. Forecasting may also change the distribution of scenarios or permit different decisions beyond this model.
+
+\subsection{Sensitivity and risk trade-offs}
+The budget sensitivity experiment (Table~\ref{tab:cost}) varies the maximum activation spend $B$ and the marginal cost $c$ per attended visit. At $c=2$, the optimum rises from 78.96 units at $B=30$ to 88.87 at $B=50$, then to 143.83 at $B=65$ and 167.44 at $B=100$. A higher budget does not necessarily justify activating every service: at $c=4$ and $B=100$ the optimum excludes aquatics. At $c=6$, no activation is optimal at any tested budget. These results are useful for understanding break-even decisions, not as forecasts of a particular centre's staffing costs.
+\begin{table}[!htbp]\centering\caption{Optimal expected contribution by preparation budget and marginal cost (synthetic units/day).}\label{tab:cost}\tabstart
+\begin{tabularx}{\columnwidth}{Yrrrr}\toprule Budget&$c=0$&$c=2$&$c=4$&$c=6$\\\midrule 0&0&0&0&0\\30&151.59&78.96&27.72&0\\50&169.49&88.87&29.67&0\\65&253.61&143.83&34.04&0\\100&303.05&167.44&35.99&0\\\bottomrule\end{tabularx}\end{table}
+
+For comparison, the full-activation linear recourse benchmark (outside the 65-unit budget) matches the greedy heuristic under central demand and 60\% acceptance. Under 120\% demand and 90\% acceptance, its unserved requests are 55.2 compared with 61.2 for the heuristic, and its gross revenue is 8,031.55 versus 7,978.07 units. The corresponding access gaps are 5.06 and 4.55 percentage points. The LP prioritises net contribution rather than bookings, and its route set is restricted to same-service alternatives. These are not identical objectives and feasible sets; the comparison is descriptive, not a proof of heuristic suboptimality under identical conditions. In both benchmark cases removing the disparity bound leaves the reported LP outcomes unchanged. This indicates non-binding guardrails for those inputs, not evidence that fairness restrictions are costless in general.
+
+A risk-adjusted policy is selected by maximising $(1-\theta)\mathbb{E}[Z]+\theta\min_\omega Z_\omega$. At $\theta=0.25$ and $0.50$, the same fitness-and-studio policy remains optimal. A pure worst-case objective ($\theta=1$) instead selects no activation, yielding zero incremental contribution in all scenarios. The trade-off is therefore between the prospect of incremental benefits and avoiding any possible preparation loss. Managers can use this diagnostic to choose a risk tolerance explicitly.
+
+\subsection{Waitlists and programme alignment}
+In the baseline, expected non-attendance is 109.44 visits. If half becomes an advance cancellation and 70\% of originally unserved requests accept a same-block waitlist offer, 22.675 replacement bookings and 20.09 additional expected attendances are obtained. Expected gross revenue rises by 124.31 units. Even at a release fraction of one, additional attendance reaches only 38.34, not all 109.44 missed visits: replacements arise only in the four evening blocks with unserved demand, where they are limited by released bookings (fitness suite, studios) or by eligible waitlist demand (aquatics, performance hall), and the morning and daytime blocks have no waiting requests. This is a calculation of the potential of timely releases under idealised assumptions, not proof that deposits or reminder messages will induce cancellations.
+\begin{table}[!htbp]\centering\caption{GOAL-ALIGN hypothetical segment inputs and calculated retention probabilities at $\beta=.8$.}\label{tab:ret}\tabstart\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{Yrrrrr}\toprule Segment&$n$&$m^0$&$m^1$&$P^0$&$P^1$\\\midrule Skill&120&.45&.80&.670&.729\\ Social&90&.40&.75&.662&.721\\ Health&150&.55&.85&.688&.737\\ Incentive&100&.35&.65&.652&.705\\\bottomrule\end{tabularx}\end{table}
+
+The GOAL-ALIGN experiment uses a separate hypothetical population of 460 members. Table~\ref{tab:ret} records all compatibility inputs and the central positive-response probabilities; $m^0$ and $m^1$ are baseline and aligned compatibility, and $P^0$ and $P^1$ the corresponding 90-day retention probabilities. At $\beta=.8$, the calculated increase is 24.996 expected retained members, equivalent to 5.43 percentage points of the synthetic population. At $\beta=.4$ it is 13.605, and at $\beta=0$ it is zero. These are conditional implications of the response function, not effect sizes inferred from the literature. In particular, the zero-effect case shows why retention benefits must not be included in an investment appraisal until the response is measured. No 90-day revenue is added to the operating-day results.
+
+\subsection{Robustness across routes and randomised facilities}
+All 40,320 route orderings give the same expected total unserved demand in the central scenario, 51.2 requests, so the central heuristic result is not an artefact of route order; this concerns the total only, not the allocation across blocks. Across 300 random facilities the greedy rule cuts unserved requests by 61.1\% on average and matches the bookings-maximising linear programme in 100\% of cases. Its net contribution is on average 0.99999 of the contribution-maximising optimum (minimum 0.9978), because the linear programme can choose a more valuable cohort mix. The access guardrail never bound and the heuristic never reverted to baseline, at tolerance 0.02 or at zero; in these instances the guardrails serve as audit checks and not as active constraints. This is again not evidence that fairness constraints are costless in general.
+
+For the two-stage problem, VSS was positive in 10\% of the 30 random facilities (mean 1.01, maximum 25.16 units per day) and the policy chosen at mean inputs equalled the stochastic optimum in 90\% of cases. Mean EVPI was 7.98 units per day (maximum 27.79). The central VSS of zero is therefore specific to Facility X, and stochastic planning can matter in other configurations, though not in most of these random ones (Table~\ref{tab:robust}).
+
+\begin{table}[!htbp]\centering\caption{Robustness experiments on randomised synthetic facilities (fixed seed; synthetic units).}\label{tab:robust}\tabstart\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{Yr}\toprule Measure&Value\\\midrule Route orders tested (central case)&40,320\\ Unserved requests, every order&51.2\\ Random facilities, greedy vs LP&300\\ Greedy equals LP on bookings (\%)&100.0\\ Mean contribution ratio, greedy/LP&0.99999\\ Minimum contribution ratio, greedy/LP&0.9978\\ Guardrail binds, tolerance 0.02 / 0 (\%)&0.0 / 0.0\\ Random facilities, two-stage&30\\ VSS positive (\%)&10.0\\ Mean / maximum VSS&1.01 / 25.16\\ Mean / maximum EVPI&7.98 / 27.79\\\bottomrule\end{tabularx}\end{table}
+
+\section{Discussion and managerial implications}
+The experiments demonstrate the usefulness of separating three decisions that are frequently collapsed into one performance indicator. V-IMPACT+ provides a transparent strategic assessment; STRIVE distinguishes the origin of unmet demand from the location of spare capacity; and GOAL-ALIGN provides a structured way to ask whether alternatives are meaningful to users. The stochastic extension adds a decision about advance commitments, making the operational cost of offering alternatives explicit.
+
+The three components form a workflow, not a single optimisation model. V-IMPACT+ identifies which services are candidates for protection, review or redirection, and supplies the priorities that bound any reallocation. STRIVE then tests which alternatives are feasible under capacity, budget and booking-access limits. GOAL-ALIGN addresses a separate question, whether alternatives are meaningful to users; its compatibility scores could in future inform the acceptance parameter $\alpha$, but in this article they are not linked to it, and the retention experiment is deliberately kept outside the operating-day results. Readers interested only in the optimisation can therefore treat Sections~\ref{sec:stoch} and 5.2--5.4 as self-contained.
+
+\subsection{A decision process for implementation}
+The first step in a real facility would be to establish a data dictionary and reconcile the booking ledger with attendance and financial records. Each session needs a service identifier, start time, available capacity, booking and cancellation status, attendance, cohort and an attributable income measure. Access and retention require distinct units of analysis: a visit is not a member, and a booking is not attendance. SQL aggregation can enforce unique keys and reconcile totals before Python or R analysis. This is a proposed production workflow; the experiments in this article are executed in Python on generated CSV files.
+
+Next, managers should elicit strategic weights with users and staff, documenting the reason for each criterion and any overlapping financial component. A decision-support dashboard can then present the strategic score, utilisation and RPAH next to the feasible alternatives, cost and access gap. Rather than automatically withdrawing a low-ranked service, it should flag it for investigation. In a live system, changed assumptions should be logged and a responsible person should approve changes to programmes.
+
+For timetable management, the central result motivates small pilots that offer compatible off-peak slots to otherwise unserved users. Eligibility must reflect opening hours, staffing, physical accessibility and user preferences. A genuine pilot would record offer take-up, reasons for refusal and whether existing users were displaced. The stochastic experiment suggests that activation should be planned with an explicit budget and allowance for low-demand days. Discounts could encourage some users to shift time, but the sensitivity results show that a 20\% discount reduces incremental contribution and that a sufficiently high marginal cost can erase it.
+
+Booking-policy reform should distinguish a late cancellation from a no-show. Reminders, easy cancellation and an automatic waitlist are feasible interventions to investigate. A refundable deposit might discourage speculative reservations, but it could also create a barrier for users who cannot afford an upfront payment; exemptions and accessible cancellation procedures would need testing. The model estimates the capacity-recovery mechanism, not behavioural response to a financial penalty.
+
+Programme alignment should begin with voluntary goal capture and flexible suggestions, not mandatory categorisation by inferred motivation. Users seeking skill development, social connection or general wellbeing may value different session formats. Community engagement could include introductory programmes, family sessions and public-health referral pathways, provided the service has the expertise and capacity to deliver them. No clinical benefit or community impact is quantified here.
+
+\subsection{Evaluation and governance}
+A practical evaluation should track attended utilisation and RPAH alongside rejected requests, cohort-specific booking and attendance rates, marginal contribution and opt-in retention. Baseline and intervention periods should be comparable in season, opening hours and membership composition. If possible, a prospective randomised or staggered pilot would provide more credible evidence about the effect of offers, waitlist prompts and onboarding. The associated analysis should report uncertainty and missingness, rather than compare before-and-after percentages without accounting for changing demand.
+
+A data-governance process should minimise personal information, restrict access to sensitive fields, and provide mechanisms for users to correct their preferences. Staff should be able to explain why an alternative is offered and to override a rule when justified. Disparity metrics must be interpreted in context: high booking access among a small, already well-served cohort need not imply that the wider community is well served. In particular, the model cannot identify potential participants who never appear in booking records.
+
+\section{Limitations and conclusion}
+The study uses one central synthetic facility configuration, supplemented by randomised variants drawn from stated ranges, fixed attendance probabilities and a small discrete distribution of demand and acceptance. The assumed relationships are transparent but not empirically calibrated. Capacity is measured in visit opportunities; the model does not explicitly schedule instructors, distinguish court from person capacity, represent travel time or allocate simultaneous physical space. It uses continuous expected booking quantities, not integer individual reservations. A live schedule would require these operational constraints and uncertainty about attendance. The cohort parity measure addresses expressed demand only, and its two-point tolerance is a design choice. The greedy rule's insensitivity to route order and its parity with the linear programme hold for this same-service redirection structure and need not extend to richer timetabling constraints, and the stochastic model is limited to same-service redirection. The logistic retention response is illustrative and cannot support causal claims.
+
+Verification checks test arithmetic, capacity conservation, preservation of existing bookings, origin-level demand limits, the booking-access guardrail and equivalence with the baseline at zero offer acceptance. Enumeration tests the stochastic objective against all feasible first-stage combinations. These checks establish that the implementation follows its specification; they do not establish validity for real facilities \citep{sargent}. Future work should estimate acceptance and attendance probabilities from appropriately authorised records, incorporate realistic staffing and session durations, validate against held-out periods, and test actual interventions under a suitable research design. A scenario distribution could then be estimated, dependence between demand and acceptance assessed, and uncertainty in parameters propagated to decisions.
+
+In conclusion, the synthetic results illustrate how strategic valuation, constrained allocation and programme compatibility can be integrated without confusing financial return with mission value. The central heuristic increases expected utilisation and accommodated requests under the stipulated assumptions; the stochastic experiment identifies a budget-feasible activation plan but also exposes downside risk. The main contribution is a reproducible decision model with visible assumptions and a defined path to empirical testing, not a claim that an existing facility has achieved the reported improvements.
+
+\par
+\balance
+\section*{Declarations}
+\textbf{Provenance and attribution.} The names and initial concepts of V-IMPACT+, STRIVE and GOAL-ALIGN originated in a 2025 group MSc capstone project at the University of Birmingham with G.P. Arya, R. Tak and R. Maheshwari. The present study re-specifies these concepts using a newly constructed synthetic dataset. No institutional data, code or figures are reused, and no institutional endorsement is claimed.
+
+\textbf{Data and code availability.} All operational parameters are synthetic and specified in the article and supplementary files. The accompanying Python scripts, full-precision CSV files, verification checks and reproduction instructions regenerate the calculations, tables and figures. No restricted data access is required. Text and figures are released under CC BY 4.0 and code under the MIT licence.
+
+\textbf{Version.} Preprint v1; not peer reviewed.
+
+\textbf{Funding.} None.
+
+\textbf{Competing interests.} None declared.
+
+\textbf{Ethics.} The study uses entirely synthetic data and involves no human participants or personal records. No formal institutional ethics determination is claimed.
+
+\textbf{Acknowledgements.} The author thanks the co-developers of the original framework concepts for their contributions.
+
+\textbf{Research and editorial assistance.} Generative AI assisted with ideation, drafting, proofreading, modelling, coding and formatting. The author ran the supplied verification scripts and is responsible for the manuscript, code and interpretation.
+
+
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem[Bertsimas et al.(2011)]{bertsimas} Bertsimas, D., Farias, V.F. and Trichakis, N. (2011). The price of fairness. \textit{Operations Research}, 59(1), 17--31. \href{https://doi.org/10.1287/opre.1100.0865}{doi:10.1287/opre.1100.0865}.
+\bibitem[Birge and Louveaux(2011)]{birge} Birge, J.R. and Louveaux, F. (2011). \textit{Introduction to Stochastic Programming}. 2nd ed. Springer. \href{https://doi.org/10.1007/978-1-4614-0237-4}{doi:10.1007/978-1-4614-0237-4}.
+\bibitem[Kimes(1989)]{kimes} Kimes, S.E. (1989). Yield management: A tool for capacity-considered service firms. \textit{Journal of Operations Management}, 8(4), 348--363. \href{https://doi.org/10.1016/0272-6963(89)90035-1}{doi:10.1016/0272-6963(89)90035-1}.
+\bibitem[Ryan and Deci(2000)]{ryan} Ryan, R.M. and Deci, E.L. (2000). Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. \textit{American Psychologist}, 55(1), 68--78. \href{https://doi.org/10.1037/0003-066X.55.1.68}{doi:10.1037/0003-066X.55.1.68}.
+\bibitem[Saaty(1990)]{saaty} Saaty, T.L. (1990). How to make a decision: The analytic hierarchy process. \textit{European Journal of Operational Research}, 48(1), 9--26. \href{https://doi.org/10.1016/0377-2217(90)90057-I}{doi:10.1016/0377-2217(90)90057-I}.
+\bibitem[Sargent(2013)]{sargent} Sargent, R.G. (2013). Verification and validation of simulation models. \textit{Journal of Simulation}, 7(1), 12--24. \href{https://doi.org/10.1057/jos.2012.20}{doi:10.1057/jos.2012.20}.
+\bibitem[Sport England(n.d.)]{sportengland} Sport England (n.d.). Moving Communities. Programme overview. \url{https://www.sportengland.org/research-and-data/data/moving-communities} (accessed 13 December 2026).
+\bibitem[Teixeira et al.(2012)]{teixeira} Teixeira, P.J., Carraça, E.V., Markland, D., Silva, M.N. and Ryan, R.M. (2012). Exercise, physical activity, and self-determination theory: A systematic review. \textit{International Journal of Behavioral Nutrition and Physical Activity}, 9, 78. \href{https://doi.org/10.1186/1479-5868-9-78}{doi:10.1186/1479-5868-9-78}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,12 @@
+policy,mean_input_net
+Fitness suite + Activity studios,146.76050000000032
+Fitness suite + Performance hall,94.32960000000094
+Fitness suite + Aquatics,91.37000000000035
+Fitness suite,81.88800000000037
+Activity studios + Performance hall,77.31410000000051
+Activity studios + Aquatics,74.35449999999992
+Activity studios,64.87249999999995
+Aquatics + Performance hall,21.923599999999624
+Performance hall,12.441600000000562
+Aquatics,9.481999999999061
+None,0.0
